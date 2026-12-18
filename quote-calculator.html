@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote Desk — instant cleaning quotes</title>
+<meta name="description" content="A working quote calculator for a cleaning company: options, live totals, a copy-ready quote.">
+<style>
+:root{--ink:#0d1b2a;--muted:#5c6b7a;--line:#e3e9f0;--soft:#f5f8fb;--accent:#0f766e;--accent-2:#14b8a6;--warn:#b45309}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f9;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .container{display:flex;align-items:center;justify-content:space-between;height:66px}
+.brand{font-weight:800;letter-spacing:-.03em;font-size:18px}
+.brand span{color:var(--accent)}
+.top a.back{font-size:14px;color:var(--muted);text-decoration:none}
+.container{max-width:1000px;margin:0 auto;padding:0 24px}
+header.hero{padding:44px 0 8px}
+h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.03em;margin:0 0 8px;font-weight:790}
+header.hero p{color:var(--muted);margin:0;max-width:620px}
+.wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:22px;padding:28px 0 64px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px}
+.panel h2{font-size:16px;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);margin:0 0 18px;font-weight:700}
+.field{margin-bottom:18px}
+label{display:block;font-size:13.5px;font-weight:650;margin-bottom:6px}
+select,input[type=number],input[type=text],input[type=tel]{width:100%;padding:11px 13px;border:1px solid #cfdae5;border-radius:10px;font-size:15px;background:#fff;color:var(--ink);font-family:inherit}
+select:focus,input:focus{outline:2px solid var(--accent-2);outline-offset:1px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.range-row{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin-top:4px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;cursor:pointer;background:var(--soft)}
+.opt input{accent-color:var(--accent);width:16px;height:16px}
+.opt.on{border-color:var(--accent-2);background:#ecfdf9}
+.side{position:sticky;top:22px}
+.total{font-size:40px;font-weight:800;letter-spacing:-.04em;margin:2px 0 0}
+.total small{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0}
+.break{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px dashed var(--line);font-size:14px;color:var(--muted)}
+.break li{display:flex;justify-content:space-between;padding:4px 0}
+.break li span:last-child{color:var(--ink);font-variant-numeric:tabular-nums}
+.badge{display:inline-block;background:#ecfdf9;color:var(--accent);border:1px solid #b9ece3;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:12px}
+.actions{display:flex;gap:10px;margin-top:18px}
+button{font-family:inherit;font-size:14.5px;font-weight:700;padding:12px 16px;border-radius:10px;border:1px solid transparent;cursor:pointer;transition:.15s}
+.btn-main{background:var(--accent);color:#fff;flex:1}
+.btn-main:hover{background:#0b5c56}
+.btn-line{background:#fff;border-color:#cfdae5;color:var(--ink)}
+.btn-line:hover{border-color:var(--accent)}
+.note{font-size:12.5px;color:var(--muted);margin-top:12px}
+.quote{margin-top:18px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:13.5px;white-space:pre-wrap;display:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.55}
+.err{color:var(--warn);font-size:13px;margin-top:8px;display:none}
+footer{padding:28px 0 46px;color:var(--muted);font-size:13px;text-align:center}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}.side{position:static}.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="container">
+    <div class="brand">Quote<span>Desk</span></div>
+    <a class="back" href="index.html">← Back to portfolio</a>
+  </div>
+</div>
+
+<div class="container">
+  <header class="hero">
+    <h1>Instant cleaning quotes</h1>
+    <p>A working pricing tool: pick the service, set the size, add extras and the quote updates live. Copy it and send it to the customer.</p>
+  </header>
+
+  <div class="wrap">
+    <div class="panel">
+      <h2>Job details</h2>
+
+      <div class="field">
+        <label for="service">Service type</label>
+        <select id="service">
+          <option value="home" data-base="12" data-min="350">Home cleaning — E£12 / m²</option>
+          <option value="office" data-base="9" data-min="500">Office cleaning — E£9 / m²</option>
+          <option value="deep" data-base="19" data-min="700">Deep clean — E£19 / m²</option>
+          <option value="move" data-base="24" data-min="900">Move-out clean — E£24 / m²</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="size">Area: <strong id="sizeLabel">90 m²</strong></label>
+        <input id="size" type="range" min="30" max="400" step="10" value="90">
+        <div class="range-row"><span>30 m²</span><span>400 m²</span></div>
+      </div>
+
+      <div class="field">
+        <label for="freq">Frequency</label>
+        <select id="freq">
+          <option value="0">One-off</option>
+          <option value="10">Every two weeks — 10% off</option>
+          <option value="15">Weekly — 15% off</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Extras</label>
+        <div class="opts">
+          <label class="opt"><input type="checkbox" class="addon" data-price="150" data-label="Inside oven"> Inside oven · E£150</label>
+          <label class="opt"><input type="checkbox" class="addon" data-price="120" data-label="Inside fridge"> Inside fridge · E£120</label>
+          <label class="opt"><input type="checkbox" class="addon" data-price="180" data-label="Interior windows"> Interior windows · E£180</label>
+          <label class="opt"><input type="checkbox" class="addon" data-price="100" data-label="Balcony"> Balcony · E£100</label>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:0">
+        <label for="name">Customer name (optional)</label>
+        <input id="name" type="text" placeholder="e.g. Mrs. Hassan">
+      </div>
+      <div class="field" style="margin-top:14px;margin-bottom:0">
+        <label for="phone">Phone (optional)</label>
+        <input id="phone" type="tel" placeholder="+20 …">
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <span class="badge">Live quote</span>
+        <div class="total" id="total">E£0</div>
+        <small style="color:var(--muted)" id="perVisit">per visit</small>
+        <ul class="break" id="break"></ul>
+        <div class="actions">
+          <button class="btn-main" id="copyBtn" type="button">Copy quote</button>
+          <button class="btn-line" id="resetBtn" type="button">Reset</button>
+        </div>
+        <div class="err" id="err">Add a name or phone before copying so the quote has a recipient.</div>
+        <p class="note">Prices are demo values for this sample tool. No data leaves the browser.</p>
+        <pre class="quote" id="quoteBox"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>Quote Desk — concept web app built by Ahmed Elmansy. Pure HTML, CSS and JavaScript, no backend.</footer>
+
+<script>
+(function(){
+  var service=document.getElementById('service'),
+      size=document.getElementById('size'),
+      sizeLabel=document.getElementById('sizeLabel'),
+      freq=document.getElementById('freq'),
+      addons=document.querySelectorAll('.addon'),
+      totalEl=document.getElementById('total'),
+      perVisit=document.getElementById('perVisit'),
+      breakEl=document.getElementById('break'),
+      quoteBox=document.getElementById('quoteBox'),
+      err=document.getElementById('err'),
+      nameEl=document.getElementById('name'),
+      phoneEl=document.getElementById('phone');
+
+  function money(n){return 'E£'+Math.round(n).toLocaleString('en-US');}
+
+  function calc(){
+    var opt=service.options[service.selectedIndex],
+        base=parseFloat(opt.dataset.base),
+        min=parseFloat(opt.dataset.min),
+        area=parseInt(size.value,10),
+        discount=parseInt(freq.value,10);
+
+    sizeLabel.textContent=area+' m²';
+
+    var labour=Math.max(base*area,min);
+    var extras=0, picked=[];
+    addons.forEach(function(a){
+      var wrap=a.closest('.opt');
+      wrap.classList.toggle('on',a.checked);
+      if(a.checked){extras+=parseFloat(a.dataset.price);picked.push(a.dataset.label);}
+    });
+
+    var subtotal=labour+extras;
+    var saving=subtotal*discount/100;
+    var total=subtotal-saving;
+    var minutes=Math.round(area*0.9+extras/6);
+
+    totalEl.textContent=money(total);
+    perVisit.textContent=(discount>0?'per visit, '+discount+'% off applied':'per visit');
+
+    breakEl.innerHTML=
+      '<li><span>'+opt.text.split('—')[0].trim()+' ('+area+' m²)</span><span>'+money(labour)+'</span></li>'+
+      (extras?'<li><span>Extras ('+picked.length+')</span><span>'+money(extras)+'</span></li>':'')+
+      (discount?'<li><span>Frequency discount</span><span>−'+money(saving)+'</span></li>':'')+
+      '<li><span>Estimated time</span><span>~'+(minutes>=60?Math.floor(minutes/60)+'h '+(minutes%60?minutes%60+'m':''):minutes+'m')+'</span></li>';
+
+    return {serviceName:opt.text.split('—')[0].trim(),area:area,labour:labour,extras:extras,saving:saving,total:total,minutes:minutes,picked:picked,discount:discount};
+  }
+
+  function buildQuote(){
+    var q=calc();
+    var lines=[];
+    lines.push('QUOTE — QuoteDesk cleaning');
+    if(nameEl.value.trim()||phoneEl.value.trim()){
+      lines.push('For: '+(nameEl.value.trim()||'customer')+(phoneEl.value.trim()?' · '+phoneEl.value.trim():''));
+    }
+    lines.push('');
+    lines.push('Service: '+q.serviceName);
+    lines.push('Area: '+q.area+' m²');
+    lines.push('Base: '+money(q.labour));
+    if(q.picked.length) lines.push('Extras: '+q.picked.join(', ')+' — '+money(q.extras));
+    if(q.discount) lines.push('Discount: '+q.discount+'% (−'+money(q.saving)+')');
+    lines.push('Total: '+money(q.total)+' per visit');
+    lines.push('Estimated time on site: ~'+q.minutes+' minutes');
+    lines.push('');
+    lines.push('Valid for 14 days. Demo quote.');
+    return lines.join('\n');
+  }
+
+  function refresh(){calc();quoteBox.style.display='none';err.style.display='none';}
+
+  service.addEventListener('change',refresh);
+  size.addEventListener('input',refresh);
+  freq.addEventListener('change',refresh);
+  addons.forEach(function(a){a.addEventListener('change',refresh);});
+
+  document.getElementById('copyBtn').addEventListener('click',function(){
+    if(!nameEl.value.trim()&&!phoneEl.value.trim()){
+      err.style.display='block';
+      nameEl.focus();
+      return;
+    }
+    err.style.display='none';
+    var text=buildQuote();
+    quoteBox.textContent=text;
+    quoteBox.style.display='block';
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        document.getElementById('copyBtn').textContent='Copied ✓';
+        setTimeout(function(){document.getElementById('copyBtn').textContent='Copy quote';},1800);
+      });
+    }
+  });
+
+  document.getElementById('resetBtn').addEventListener('click',function(){
+    service.selectedIndex=0;size.value=90;freq.value='0';
+    addons.forEach(function(a){a.checked=false;});
+    nameEl.value='';phoneEl.value='';
+    refresh();
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
